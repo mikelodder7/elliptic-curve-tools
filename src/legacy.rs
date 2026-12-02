@@ -342,6 +342,10 @@ pub type Scratch<P> = crate::Scratch<Group013<P>>;
 #[cfg(any(feature = "alloc", feature = "std"))]
 pub trait SumOfProducts: Group013Trait + ConditionallySelectable {
     /// Constant-time `sum(scalar_i * point_i)`. Use when any scalar may be secret.
+    ///
+    /// The pairs are streamed into the constant-time multiexp, so the scalars are never
+    /// copied into a temporary buffer. As with [`crate::SumOfProducts::sum_of_products`],
+    /// the derived digits are wiped and the point tables cleared before it returns.
     fn sum_of_products(pairs: &[(<Self as Group013Trait>::Scalar, Self)]) -> Self;
 
     /// Variable-time `sum(scalar_i * point_i)`. Use only when every scalar is public.
@@ -368,6 +372,8 @@ pub trait SumOfProducts: Group013Trait + ConditionallySelectable {
 
     /// Constant-time [`sum_of_products`](SumOfProducts::sum_of_products) reading pairs from
     /// an iterator (for example a `zip`) without collecting them into a slice first.
+    ///
+    /// Wipes its digit buffer and clears its tables before it returns.
     fn sum_of_products_iter<I>(pairs: I) -> Self
     where
         I: IntoIterator<Item = (<Self as Group013Trait>::Scalar, Self)>,

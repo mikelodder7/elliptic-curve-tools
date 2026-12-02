@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.0
 ### Security
 - The constant-time `sum_of_products`, `sum_of_products_iter`, `sum_of_products_inplace`
   and `Precomputed::sum_of_products` wipe the signed digits they derive from the secret
@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `legacy::SumOfProducts::sum_of_products` streams its pairs into the constant-time
   multiexp instead of copying the scalars into a temporary `Vec`, and
   `legacy::SumOfProducts::sum_of_products_inplace` overwrites its temporary copy with zero.
+
+### Changed
+- `zeroize` 1.8 is now a direct dependency; the `alloc` and `std` features enable
+  `zeroize/alloc`. It was already in the dependency graph through `elliptic-curve`.
+- `Scratch` now implements `Drop`.
+- Bumped the `rstest` dev-dependency to 0.29.
 
 ## 0.3.0
 ### Changed

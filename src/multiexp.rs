@@ -740,6 +740,10 @@ impl<G: Group> Precomputed<G> {
 
     /// Constant-time sum of `scalars[i] * points[i]` over the precomputed basis.
     ///
+    /// The signed digits it derives from the scalars are wiped (with `zeroize`) before it
+    /// returns. The precomputed tables are left in place, since they depend only on the
+    /// basis and are reused by every call.
+    ///
     /// Returns [`LengthMismatch`] if `scalars.len()` differs from the basis length.
     pub fn sum_of_products(&self, scalars: &[G::Scalar]) -> Result<G, LengthMismatch>
     where
@@ -749,6 +753,8 @@ impl<G: Group> Precomputed<G> {
     }
 
     /// Constant-time [`Precomputed::sum_of_products`] reading scalars from an iterator.
+    ///
+    /// Like [`Precomputed::sum_of_products`], it wipes its digit buffer before it returns.
     pub fn sum_of_products_iter<I>(&self, scalars: I) -> Result<G, LengthMismatch>
     where
         G: ConditionallySelectable,

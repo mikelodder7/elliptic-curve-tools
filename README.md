@@ -82,6 +82,10 @@ let result = ProjectivePoint::sum_of_products_inplace(&pairs, &mut scratch)?;
 The buffer sizes are checked up front; an undersized `Scratch` returns
 `InsufficientScratch` without panicking.
 
+A constant-time call wipes the part of the `Scratch` it used before returning, so nothing
+derived from secret scalars survives between calls, and the digit buffer is wiped when the
+`Scratch` is dropped. Variable-time calls, whose inputs are public, leave it as is.
+
 ### Fixed-base precomputation
 
 When the same basis is reused across many calls with different scalars (Pedersen and
@@ -123,8 +127,24 @@ the `_inplace`/`_iter` methods) works with 0.13 curves as well.
   uses Pippenger with benchmark-tuned window thresholds.
 - Both big-endian (RustCrypto Weierstrass) and little-endian (curve25519 / ed448 /
   bls12-381 style) scalar representations are handled.
+- The constant-time paths wipe the signed digits derived from the scalars (with
+  `zeroize`) and overwrite their tables of point multiples with the identity before
+  returning. The table wipe is best effort, since group types need not implement
+  `Zeroize`.
 - Constant-time behavior is checked with dudect (timing) and ctgrind (Valgrind) harnesses
   under `ct-tests/`; interop with 0.13 curves is checked under `interop-tests/`.
+
+## Changes in 0.4
+
+- Security: the constant-time `sum_of_products` paths (`sum_of_products`,
+  `sum_of_products_iter`, `sum_of_products_inplace`, `Precomputed::sum_of_products`) now
+  wipe the secret-derived digit buffers and clear their point tables before returning.
+  Previously the digits stayed in freed memory or in a reused `Scratch`, where they could
+  reveal the scalars.
+- `Scratch` wipes its digits when dropped.
+- `legacy::SumOfProducts::sum_of_products` streams its pairs instead of copying the
+  scalars into a temporary `Vec`.
+- `zeroize` is now a direct dependency.
 
 ## Changes in 0.3
 
